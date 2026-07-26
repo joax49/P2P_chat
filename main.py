@@ -12,29 +12,35 @@ server.bind((host, port))
 
 server.listen()
 
-def connect_to_host(host_to_connect, port_to_connect):
-    client.connect((host_to_connect, port_to_connect))
+def connect_to_host(peer_ip_address, peer_port):
+    client.connect((peer_ip_address, peer_port))
     
     while True:
-        print(client.recv(1024).decode('utf-8'))
+        received_message = client.recv(1024).decode('utf-8')
+        print(f"{peer_ip_address}: {received_message}")
 
-connection_thread = threading.Thread(target=connect_to_host, daemon=True, args=('192.168.1.3', port))
-
-start_connection = 0
+is_connected = False
 
 while True:
-    if(start_connection != 1):
-        start_connection = int(input("Enter 1 to start the connection: "))
-        if(start_connection == 1):
+    if(is_connected == False):
+        print(f"Your IP address is: {host}")
+        
+        try:
+            peer_address = input("Enter the IP address of your peer to start the connection: ")
+            
+            connection_thread = threading.Thread(target=connect_to_host, daemon=True, args=(peer_address, port))
             connection_thread.start()
-                                
+            
             communication_socket, address = server.accept()
             print(f"Connected to {address}")
-        else:
+            is_connected = True
+        
+        except:
+            print("Connection failed")
             continue
 
     else:
-        message = input()
+        message = input("")
         
         if message == "break":
             communication_socket.close()
